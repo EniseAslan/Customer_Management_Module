@@ -1,0 +1,48 @@
+{
+  "customers": [
+    {
+      "id": 1,
+      "name": "Blue Harbor Foods Ltd.",
+      "taxNo": "1234567890",
+      "type": "CUSTOMER",
+      "status": "ACTIVE",
+      "groupId": 1,
+      "groupName": "Retail",
+      "city": "Istanbul"
+    },
+    {
+      "id": 2,
+      "name": "FEMA Ltd.",
+      "taxNo": "2563561452",
+      "type": "SUPPLIER",
+      "status": "ACTIVE",
+      "groupId": 2,
+      "groupName": "Wholesale",
+      "city": "Istanbul"
+    },
+    {
+      "id": 3,
+      "name": "Blue Moon Ltd.",
+      "taxNo": "0987654321",
+      "type": "BOTH",
+      "status": "INACTIVE",
+      "groupId": 3,
+      "groupName": "Public Sector",
+      "city": "Istanbul"
+    }
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "name": "Retail"
+    },
+    {
+      "id": 2,
+      "name": "Wholesale"
+    },
+    {
+      "id": 3,
+      "name": "Public Sector"
+    }
+  ]
+}
