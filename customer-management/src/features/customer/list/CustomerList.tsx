@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getCustomers } from '../../../api/customer.api';
-import type { Customer } from '../../../types/customer.types';
+import {
+  CustomerTypeLabels,
+  Status,
+  StatusLabels,
+  type Customer,
+} from '../../../types/customer.types';
 import styles from './CustomerList.module.css';
 
 function CustomerList() {
@@ -24,22 +29,59 @@ function CustomerList() {
   }, []);
 
   if (loading) return <p className={styles.page}>Loading…</p>;
-  if (error) return <p className={styles.page}>Error: {error}</p>;
+  if (error) return <p className={`${styles.page} ${styles.error}`}>Error: {error}</p>;
 
-  return (
-    <div className={styles.page}>
-      <h1>Customers</h1>
-      <Link to="/customers/new">+ New Customer</Link>
+return (
+  <div className={styles.page}>
+    <header className={styles.header}>
+      <h1 className={styles.title}>Customers</h1>
+      <Link to="/customers/new" className={styles.newButton}>
+        + New Customer
+      </Link>
+    </header>
 
-      <ul>
-        {customers.map((c) => (
-          <li key={c.id}>
-            <Link to={`/customers/${c.id}`}>{c.name}</Link> — {c.taxNo}
-          </li>
-        ))}
-      </ul>
+    <div className={styles.tableWrap}>
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Tax No</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Group</th>
+            <th>City</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {customers.map((c) => (
+            <tr key={c.id}>
+              <td>{c.name}</td>
+              <td>{c.taxNo}</td>
+              <td>{CustomerTypeLabels[c.type]}</td>
+              <td>
+                <span
+                  className={`${styles.badge} ${
+                    c.status === Status.Active ? styles.badgeActive : styles.badgeInactive
+                  }`}
+                >
+                  {StatusLabels[c.status]}
+                </span>
+              </td>
+              <td>{c.groupName}</td>
+              <td>{c.city}</td>
+              <td>
+                <Link to={`/customers/${c.id}`} className={styles.link}>
+                  Edit
+                </Link>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
-  );
+  </div>
+);
 }
 
 export default CustomerList;
