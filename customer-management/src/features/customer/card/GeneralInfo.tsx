@@ -1,14 +1,24 @@
 import { useFormikContext } from 'formik';
+import { useState } from 'react';
 import {
   CUSTOMER_TYPE_OPTIONS,
   STATUS_OPTIONS,
   type CustomerForm,
+  type Group,
 } from '../../../types/customer.types';
 import styles from './CustomerCard.module.css';
+import GroupModal from '../modal/GroupModal';
 
 function GeneralInfo() {
-  const { values, errors, touched, handleChange, handleBlur } =
+  const { values, errors, touched, handleChange, handleBlur, setValues } =
     useFormikContext<CustomerForm>();
+
+  const [groupModalOpen, setGroupModalOpen] = useState<boolean>(false);
+
+  const handleSelectGroup = (group: Group) => {
+    setValues({ ...values, groupId: group.id, groupName: group.name });
+    setGroupModalOpen(false);
+  };
 
   return (
     <section className={styles.section}>
@@ -91,6 +101,28 @@ function GeneralInfo() {
       </div>
 
       <div className={styles.field}>
+        <label htmlFor="groupName" className={styles.label}>
+          Group
+        </label>
+        <div className={styles.groupRow}>
+          <input
+            id="groupName"
+            className={styles.input}
+            value={values.groupName}
+            placeholder="No group selected"
+            readOnly
+          />
+          <button
+            type="button"
+            className={styles.secondary}
+            onClick={() => setGroupModalOpen(true)}
+          >
+            Select
+          </button>
+        </div>
+      </div>
+
+      <div className={styles.field}>
         <label htmlFor="city" className={styles.label}>
           City
         </label>
@@ -103,6 +135,14 @@ function GeneralInfo() {
           onBlur={handleBlur}
         />
       </div>
+
+      {groupModalOpen && (
+        <GroupModal
+          selectedId={values.groupId}
+          onSelect={handleSelectGroup}
+          onClose={() => setGroupModalOpen(false)}
+        />
+      )}
     </section>
   );
 }

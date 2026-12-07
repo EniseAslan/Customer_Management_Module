@@ -92,3 +92,12 @@
   background: #fff;
   color: inherit;
 }
+
+.groupRow {
+  display: flex;
+  gap: 8px;
+}
+
+.groupRow .input {
+  flex: 1;
+}
