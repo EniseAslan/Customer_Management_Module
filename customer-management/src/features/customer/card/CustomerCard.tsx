@@ -1,12 +1,141 @@
-import { useParams } from 'react-router-dom';
+import { Form, FormikProvider, useFormik } from 'formik';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import * as Yup from 'yup';
+import {
+  createCustomer,
+  getCustomer,
+  updateCustomer,
+} from '../../../api/customer.api';
+import Notification from '../../../components/Notification';
+import {
+  CustomerType,
+  Status,
+  type Customer,
+  type CustomerForm,
+} from '../../../types/customer.types';
+import styles from './CustomerCard.module.css';
+import GeneralInfo from './GeneralInfo';
+
+const emptyCustomer: CustomerForm = {
+  name: '',
+  taxNo: '',
+  type: CustomerType.Customer,
+  status: Status.Active,
+  groupId: 0,
+  groupName: '',
+  city: '',
+};
+
+const validationSchema = Yup.object({
+  name: Yup.string()
+    .trim()
+    .required('Name is required')
+    .max(100, 'Name must be at most 100 characters'),
+  taxNo: Yup.string()
+    .required('Tax No is required')
+    .matches(/^\d{10,11}$/, 'Tax No must be 10 or 11 digits'),
+});
+
+const toForm = (c: Customer): CustomerForm => ({
+  name: c.name,
+  taxNo: c.taxNo,
+  type: c.type,
+  status: c.status,
+  groupId: c.groupId,
+  groupName: c.groupName,
+  city: c.city,
+});
 
 function CustomerCard() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const isNew = id === undefined;
 
+  const [loading, setLoading] = useState<boolean>(!isNew);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const handleSubmit = async (values: CustomerForm) => {
+    try {
+      if (isNew) {
+        await createCustomer(values);
+      } else {
+        await updateCustomer(Number(id), values);
+      }
+      navigate('/customers');
+    } catch {
+      setSaveError('Save failed. Please try again.');
+    }
+  };
+
+  const formik = useFormik<CustomerForm>({
+    initialValues: emptyCustomer,
+    validationSchema,
+    onSubmit: handleSubmit,
+  });
+
+  const { setValues } = formik;
+
+  useEffect(() => {
+    if (id === undefined) return;
+
+    const load = async () => {
+      try {
+        const customer = await getCustomer(Number(id));
+        await setValues(toForm(customer));
+      } catch (err) {
+        setLoadError(err instanceof Error ? err.message : 'Unknown error');
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, [id, setValues]);
+
+  if (loading) return <p className={styles.pageRoot}>Loading…</p>;
+  if (loadError) {
+    return (
+      <div className={styles.pageRoot}>
+        <p className={styles.errorText}>Error: {loadError}</p>
+        <Link to="/customers" className={styles.secondary}>
+          Back to list
+        </Link>
+      </div>
+    );
+  }
+
   return (
-    <div>
-      <h1>{isNew ? 'New Customer' : `Customer #${id}`}</h1>
+    <div className={styles.pageRoot}>
+      <h1 className={styles.title}>
+        {isNew ? 'New Customer' : `Customer #${id}`}
+      </h1>
+
+      {saveError && (
+        <Notification
+          message={saveError}
+          type="error"
+          onClose={() => setSaveError(null)}
+        />
+      )}
+
+      <FormikProvider value={formik}>
+        <Form className={styles.form}>
+          <GeneralInfo />
+          <div className={styles.actions}>
+            <Link to="/customers" className={styles.secondary}>
+              Cancel
+            </Link>
+            <button
+              type="submit"
+              className={styles.primary}
+              disabled={formik.isSubmitting}
+            >
+              {formik.isSubmitting ? 'Saving…' : 'Save'}
+            </button>
+          </div>
+        </Form>
+      </FormikProvider>
     </div>
   );
 }
