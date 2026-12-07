@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getCustomers } from '../../../api/customer.api';
+import { deleteCustomer, getCustomers } from '../../../api/customer.api';
+import Notification from '../../../components/Notification';
 import {
   CUSTOMER_TYPE_OPTIONS,
   CustomerTypeLabels,
@@ -15,6 +16,11 @@ import styles from './CustomerList.module.css';
 type TypeFilter = CustomerType | 'ALL';
 type StatusFilter = Status | 'ALL';
 
+interface NotificationState {
+  message: string;
+  type: 'success' | 'error';
+}
+
 function CustomerList() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -23,6 +29,10 @@ function CustomerList() {
   const [search, setSearch] = useState<string>('');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('ALL');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
+
+  const [notification, setNotification] = useState<NotificationState | null>(
+    null,
+  );
 
   useEffect(() => {
     const load = async () => {
@@ -52,6 +62,27 @@ function CustomerList() {
     return matchesSearch && matchesType && matchesStatus;
   });
 
+  const showNotification = (
+    message: string,
+    type: 'success' | 'error' = 'success',
+  ) => {
+    setNotification({ message, type });
+    setTimeout(() => setNotification(null), 3000);
+  };
+
+  const handleDelete = async (id: number) => {
+    const ok = window.confirm('Are you sure you want to delete this record?');
+    if (!ok) return;
+
+    try {
+      await deleteCustomer(id);
+      setCustomers((prev) => prev.filter((c) => c.id !== id));
+      showNotification('Record deleted');
+    } catch {
+      showNotification('Delete failed. Please try again.', 'error');
+    }
+  };
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -60,6 +91,14 @@ function CustomerList() {
           + New Customer
         </Link>
       </header>
+
+      {notification && (
+        <Notification
+          message={notification.message}
+          type={notification.type}
+          onClose={() => setNotification(null)}
+        />
+      )}
 
       <div className={styles.toolbar}>
         <input
@@ -135,9 +174,18 @@ function CustomerList() {
                 <td>{c.groupName}</td>
                 <td>{c.city}</td>
                 <td>
-                  <Link to={`/customers/${c.id}`} className={styles.link}>
-                    Edit
-                  </Link>
+                  <div className={styles.actions}>
+                    <Link to={`/customers/${c.id}`} className={styles.link}>
+                      Edit
+                    </Link>
+                    <button
+                      type="button"
+                      className={`${styles.link} ${styles.danger}`}
+                      onClick={() => handleDelete(c.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

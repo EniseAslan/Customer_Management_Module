@@ -110,3 +110,22 @@
   background: var(--color-surface);
   font: inherit;
 }
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+button.link {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.danger {
+  color: var(--color-danger);
+}
