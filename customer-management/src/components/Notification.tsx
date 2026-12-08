@@ -2,22 +2,45 @@ import styles from './Notification.module.css';
 
 interface NotificationProps {
   message: string;
-  type?: 'success' | 'error';
-  onClose: () => void;
+  type?: 'success' | 'error' | 'info';
+  linkText?: string;
+  onLinkClick?: () => void;
+  onClose?: () => void;
 }
 
-function Notification({ message, type = 'success', onClose }: NotificationProps) {
+function Notification({
+  message,
+  type = 'success',
+  linkText,
+  onLinkClick,
+  onClose,
+}: NotificationProps) {
   return (
     <div
-      className={`${styles.notification} ${
-        type === 'error' ? styles.error : styles.success
-      }`}
+      className={`${styles.notification} ${styles[type]}`}
       role={type === 'error' ? 'alert' : 'status'}
     >
-      <span>{message}</span>
-      <button type="button" className={styles.close} onClick={onClose}>
-        ×
-      </button>
+      <span>
+        {message}
+        {linkText && onLinkClick && (
+          <>
+            {' '}
+            <button type="button" className={styles.link} onClick={onLinkClick}>
+              {linkText}
+            </button>
+          </>
+        )}
+      </span>
+      {onClose && (
+        <button
+          type="button"
+          className={styles.close}
+          onClick={onClose}
+          aria-label="Close"
+        >
+          ×
+        </button>
+      )}
     </div>
   );
 }

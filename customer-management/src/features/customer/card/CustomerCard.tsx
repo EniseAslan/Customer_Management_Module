@@ -64,7 +64,7 @@ function CustomerCard() {
       } else {
         await updateCustomer(Number(id), values);
       }
-      navigate('/customers');
+      navigate('/customers', { state: { message: 'Record saved' } });
     } catch {
       setSaveError('Save failed. Please try again.');
     }

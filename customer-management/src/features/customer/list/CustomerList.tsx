@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { deleteCustomer, getCustomers } from '../../../api/customer.api';
 import Notification from '../../../components/Notification';
 import {
@@ -11,8 +11,8 @@ import {
   type Customer,
   type CustomerType,
 } from '../../../types/customer.types';
-import styles from './CustomerList.module.css';
 import { formatTaxNo } from '../../../utils/_project/customer';
+import styles from './CustomerList.module.css';
 
 type TypeFilter = CustomerType | 'ALL';
 type StatusFilter = Status | 'ALL';
@@ -23,6 +23,9 @@ interface NotificationState {
 }
 
 function CustomerList() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -31,8 +34,14 @@ function CustomerList() {
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('ALL');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
 
+  // Karttan "Record saved" mesajıyla dönüldüyse bildirimi baştan göster
   const [notification, setNotification] = useState<NotificationState | null>(
-    null,
+    () => {
+      const state = location.state as { message?: string } | null;
+      return state?.message
+        ? { message: state.message, type: 'success' }
+        : null;
+    },
   );
 
   useEffect(() => {
@@ -48,6 +57,18 @@ function CustomerList() {
     };
     load();
   }, []);
+
+  useEffect(() => {
+    if (location.state) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location, navigate]);
+
+  useEffect(() => {
+    if (!notification) return undefined;
+    const timer = setTimeout(() => setNotification(null), 3000);
+    return () => clearTimeout(timer);
+  }, [notification]);
 
   if (loading) return <p className={styles.page}>Loading…</p>;
   if (error) {
@@ -68,7 +89,6 @@ function CustomerList() {
     type: 'success' | 'error' = 'success',
   ) => {
     setNotification({ message, type });
-    setTimeout(() => setNotification(null), 3000);
   };
 
   const handleDelete = async (id: number) => {
@@ -153,7 +173,18 @@ function CustomerList() {
           <tbody>
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={7}>No customers match your search.</td>
+                <td colSpan={7}>
+                  {customers.length === 0 ? (
+                    <>
+                      No customers yet.{' '}
+                      <Link to="/customers/new" className={styles.link}>
+                        Create the first one
+                      </Link>
+                    </>
+                  ) : (
+                    'No customers match your search.'
+                  )}
+                </td>
               </tr>
             )}
             {filtered.map((c) => (

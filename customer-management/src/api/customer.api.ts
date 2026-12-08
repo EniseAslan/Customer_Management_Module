@@ -39,3 +39,10 @@ export const deleteCustomer = (id: number) =>
         method: 'DELETE'
 
     });
+
+export const createGroup = (data: Omit<Group, 'id'>) =>
+    request<Group>('/groups', {
+        method: 'POST',
+        headers: jsonHeaders,
+        body: JSON.stringify(data),
+    });

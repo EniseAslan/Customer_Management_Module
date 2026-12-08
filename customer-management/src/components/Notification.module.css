@@ -27,3 +27,19 @@
   line-height: 1;
   cursor: pointer;
 }
+
+.info {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
