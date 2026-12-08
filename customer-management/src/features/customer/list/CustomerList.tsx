@@ -12,6 +12,7 @@ import {
   type CustomerType,
 } from '../../../types/customer.types';
 import styles from './CustomerList.module.css';
+import { formatTaxNo } from '../../../utils/_project/customer';
 
 type TypeFilter = CustomerType | 'ALL';
 type StatusFilter = Status | 'ALL';
@@ -158,7 +159,7 @@ function CustomerList() {
             {filtered.map((c) => (
               <tr key={c.id}>
                 <td>{c.name}</td>
-                <td>{c.taxNo}</td>
+                <td>{formatTaxNo(c.taxNo)}</td>
                 <td>{CustomerTypeLabels[c.type]}</td>
                 <td>
                   <span

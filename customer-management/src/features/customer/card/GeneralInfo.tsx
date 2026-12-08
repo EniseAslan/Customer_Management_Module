@@ -6,12 +6,23 @@ import {
   type CustomerForm,
   type Group,
 } from '../../../types/customer.types';
+import {
+  TAX_NO_MAX_LENGTH,
+  normalizeTaxNo,
+} from '../../../utils/_project/customer';
 import styles from './CustomerCard.module.css';
 import GroupModal from '../modal/GroupModal';
 
 function GeneralInfo() {
-  const { values, errors, touched, handleChange, handleBlur, setValues } =
-    useFormikContext<CustomerForm>();
+  const {
+    values,
+    errors,
+    touched,
+    handleChange,
+    handleBlur,
+    setValues,
+    setFieldValue,
+  } = useFormikContext<CustomerForm>();
 
   const [groupModalOpen, setGroupModalOpen] = useState<boolean>(false);
 
@@ -50,11 +61,15 @@ function GeneralInfo() {
         <input
           id="taxNo"
           name="taxNo"
+          inputMode="numeric"
+          maxLength={TAX_NO_MAX_LENGTH}
           className={`${styles.input} ${
             touched.taxNo && errors.taxNo ? styles.inputError : ''
           }`}
           value={values.taxNo}
-          onChange={handleChange}
+          onChange={(e) =>
+            setFieldValue('taxNo', normalizeTaxNo(e.target.value))
+          }
           onBlur={handleBlur}
         />
         {touched.taxNo && errors.taxNo && (

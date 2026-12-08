@@ -2,6 +2,7 @@ import { Form, FormikProvider, useFormik } from 'formik';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import * as Yup from 'yup';
+import { TAX_NO_ERROR, isValidTaxNo } from '../../../utils/_project/customer';
 import {
   createCustomer,
   getCustomer,
@@ -32,9 +33,9 @@ const validationSchema = Yup.object({
     .trim()
     .required('Name is required')
     .max(100, 'Name must be at most 100 characters'),
-  taxNo: Yup.string()
+   taxNo: Yup.string()
     .required('Tax No is required')
-    .matches(/^\d{10,11}$/, 'Tax No must be 10 or 11 digits'),
+    .test('tax-no', TAX_NO_ERROR, (value) => isValidTaxNo(value ?? '')),
 });
 
 const toForm = (c: Customer): CustomerForm => ({

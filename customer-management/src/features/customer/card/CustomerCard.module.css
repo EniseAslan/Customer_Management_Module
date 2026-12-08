@@ -101,3 +101,25 @@
 .groupRow .input {
   flex: 1;
 }
+@media (max-width: 480px) {
+  .pageRoot {
+    padding: 16px;
+  }
+
+  .section {
+    padding: 16px;
+  }
+
+  .groupRow {
+    flex-direction: column;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+  }
+
+  .primary,
+  .secondary {
+    text-align: center;
+  }
+}

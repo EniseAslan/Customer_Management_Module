@@ -78,3 +78,15 @@
 .error {
   color: var(--color-danger);
 }
+
+@media (max-width: 480px) {
+  .overlay {
+    padding: 8px;
+  }
+
+  .header,
+  .body {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
