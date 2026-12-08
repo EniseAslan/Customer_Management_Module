@@ -2,7 +2,6 @@ import { Form, FormikProvider, useFormik } from 'formik';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import * as Yup from 'yup';
-import { TAX_NO_ERROR, isValidTaxNo } from '../../../utils/_project/customer';
 import {
   createCustomer,
   getCustomer,
@@ -15,6 +14,7 @@ import {
   type Customer,
   type CustomerForm,
 } from '../../../types/customer.types';
+import { TAX_NO_ERROR, isValidTaxNo } from '../../../utils/_project/customer';
 import styles from './CustomerCard.module.css';
 import GeneralInfo from './GeneralInfo';
 
@@ -33,7 +33,7 @@ const validationSchema = Yup.object({
     .trim()
     .required('Name is required')
     .max(100, 'Name must be at most 100 characters'),
-   taxNo: Yup.string()
+  taxNo: Yup.string()
     .required('Tax No is required')
     .test('tax-no', TAX_NO_ERROR, (value) => isValidTaxNo(value ?? '')),
 });
@@ -48,10 +48,25 @@ const toForm = (c: Customer): CustomerForm => ({
   city: c.city,
 });
 
-function CustomerCard() {
-  const { id } = useParams();
+interface CustomerCardProps {
+  isInModal?: boolean;
+  customerId?: number;
+  onSaved?: () => void;
+  onCancel?: () => void;
+}
+
+function CustomerCard({
+  isInModal = false,
+  customerId,
+  onSaved,
+  onCancel,
+}: CustomerCardProps) {
+  const params = useParams();
   const navigate = useNavigate();
+
+  const id = isInModal ? customerId?.toString() : params.id;
   const isNew = id === undefined;
+  const rootClass = isInModal ? styles.modalRoot : styles.pageRoot;
 
   const [loading, setLoading] = useState<boolean>(!isNew);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -64,7 +79,12 @@ function CustomerCard() {
       } else {
         await updateCustomer(Number(id), values);
       }
-      navigate('/customers', { state: { message: 'Record saved' } });
+
+      if (isInModal) {
+        onSaved?.();
+      } else {
+        navigate('/customers', { state: { message: 'Record saved' } });
+      }
     } catch {
       setSaveError('Save failed. Please try again.');
     }
@@ -94,23 +114,34 @@ function CustomerCard() {
     load();
   }, [id, setValues]);
 
-  if (loading) return <p className={styles.pageRoot}>Loading…</p>;
+  const cancelControl = (label: string) =>
+    isInModal ? (
+      <button type="button" className={styles.secondary} onClick={onCancel}>
+        {label}
+      </button>
+    ) : (
+      <Link to="/customers" className={styles.secondary}>
+        {label}
+      </Link>
+    );
+
+  if (loading) return <p className={rootClass}>Loading…</p>;
   if (loadError) {
     return (
-      <div className={styles.pageRoot}>
+      <div className={rootClass}>
         <p className={styles.errorText}>Error: {loadError}</p>
-        <Link to="/customers" className={styles.secondary}>
-          Back to list
-        </Link>
+        {cancelControl('Back to list')}
       </div>
     );
   }
 
   return (
-    <div className={styles.pageRoot}>
-      <h1 className={styles.title}>
-        {isNew ? 'New Customer' : `Customer #${id}`}
-      </h1>
+    <div className={rootClass}>
+      {!isInModal && (
+        <h1 className={styles.title}>
+          {isNew ? 'New Customer' : `Customer #${id}`}
+        </h1>
+      )}
 
       {saveError && (
         <Notification
@@ -124,9 +155,7 @@ function CustomerCard() {
         <Form className={styles.form}>
           <GeneralInfo />
           <div className={styles.actions}>
-            <Link to="/customers" className={styles.secondary}>
-              Cancel
-            </Link>
+            {cancelControl('Cancel')}
             <button
               type="submit"
               className={styles.primary}

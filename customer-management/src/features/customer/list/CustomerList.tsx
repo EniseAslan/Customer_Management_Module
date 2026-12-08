@@ -12,6 +12,7 @@ import {
   type CustomerType,
 } from '../../../types/customer.types';
 import { formatTaxNo } from '../../../utils/_project/customer';
+import CustomerModal from '../modal/CustomerModal';
 import styles from './CustomerList.module.css';
 
 type TypeFilter = CustomerType | 'ALL';
@@ -34,7 +35,9 @@ function CustomerList() {
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('ALL');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
 
-  // Karttan "Record saved" mesajıyla dönüldüyse bildirimi baştan göster
+  const [modalOpen, setModalOpen] = useState<boolean>(false);
+
+
   const [notification, setNotification] = useState<NotificationState | null>(
     () => {
       const state = location.state as { message?: string } | null;
@@ -63,6 +66,7 @@ function CustomerList() {
       navigate(location.pathname, { replace: true, state: null });
     }
   }, [location, navigate]);
+
 
   useEffect(() => {
     if (!notification) return undefined;
@@ -104,13 +108,32 @@ function CustomerList() {
     }
   };
 
+  const handleSaved = async () => {
+    setModalOpen(false);
+    try {
+      setCustomers(await getCustomers());
+      showNotification('Record saved');
+    } catch {
+      showNotification('Could not refresh the list.', 'error');
+    }
+  };
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
         <h1 className={styles.title}>Customers</h1>
-        <Link to="/customers/new" className={styles.newButton}>
-          + New Customer
-        </Link>
+        <div className={styles.headerActions}>
+          <button
+            type="button"
+            className={styles.quickButton}
+            onClick={() => setModalOpen(true)}
+          >
+            Quick add
+          </button>
+          <Link to="/customers/new" className={styles.newButton}>
+            + New Customer
+          </Link>
+        </div>
       </header>
 
       {notification && (
@@ -224,6 +247,13 @@ function CustomerList() {
           </tbody>
         </table>
       </div>
+
+      {modalOpen && (
+        <CustomerModal
+          onSaved={handleSaved}
+          onClose={() => setModalOpen(false)}
+        />
+      )}
     </div>
   );
 }

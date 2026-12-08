@@ -39,6 +39,7 @@
 
 .table {
   width: 100%;
+  min-width: 720px;
   border-collapse: collapse;
 }
 
@@ -130,12 +131,20 @@ button.link {
   color: var(--color-danger);
 }
 
-.tableWrap {
-  overflow-x: auto;
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.table {
-  min-width: 720px;
+.quickButton {
+  padding: 10px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 @media (max-width: 640px) {

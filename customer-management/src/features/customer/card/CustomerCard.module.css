@@ -123,3 +123,7 @@
     text-align: center;
   }
 }
+
+.modalRoot {
+  padding: 4px 0;
+}
