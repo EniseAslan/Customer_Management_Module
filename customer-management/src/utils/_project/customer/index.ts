@@ -15,3 +15,7 @@ export const formatTaxNo = (value: string): string => {
     .filter(Boolean)
     .join(' ');
 };
+
+export const PHONE_ERROR = 'Enter a valid phone number';
+export const isValidPhone = (value: string): boolean =>
+  value === '' || /^\+?[\d\s()-]{7,20}$/.test(value);

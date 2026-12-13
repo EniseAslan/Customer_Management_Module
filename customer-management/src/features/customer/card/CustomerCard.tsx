@@ -7,16 +7,25 @@ import {
   getCustomer,
   updateCustomer,
 } from '../../../api/customer.api';
-import Notification from '../../../components/Notification';
+import { useNotification } from '../../../components/useNotification';
+import Tabs from '../../../components/Tabs';
 import {
   CustomerType,
   Status,
   type Customer,
   type CustomerForm,
 } from '../../../types/customer.types';
-import { TAX_NO_ERROR, isValidTaxNo } from '../../../utils/_project/customer';
+import {
+  PHONE_ERROR,
+  TAX_NO_ERROR,
+  isValidPhone,
+  isValidTaxNo,
+} from '../../../utils/_project/customer';
 import styles from './CustomerCard.module.css';
+import CustomerDetails from '../card/CustomerDetails';
 import GeneralInfo from './GeneralInfo';
+
+type TabId = 'general' | 'details';
 
 const emptyCustomer: CustomerForm = {
   name: '',
@@ -26,6 +35,9 @@ const emptyCustomer: CustomerForm = {
   groupId: 0,
   groupName: '',
   city: '',
+  email: '',
+  phone: '',
+  address: '',
 };
 
 const validationSchema = Yup.object({
@@ -36,8 +48,11 @@ const validationSchema = Yup.object({
   taxNo: Yup.string()
     .required('Tax No is required')
     .test('tax-no', TAX_NO_ERROR, (value) => isValidTaxNo(value ?? '')),
+  email: Yup.string().email('Enter a valid email'),
+  phone: Yup.string().test('phone', PHONE_ERROR, (value) =>
+    isValidPhone(value ?? ''),
+  ),
 });
-
 const toForm = (c: Customer): CustomerForm => ({
   name: c.name,
   taxNo: c.taxNo,
@@ -46,6 +61,9 @@ const toForm = (c: Customer): CustomerForm => ({
   groupId: c.groupId,
   groupName: c.groupName,
   city: c.city,
+  email: c.email ?? '',
+  phone: c.phone ?? '',
+  address: c.address ?? '',
 });
 
 interface CustomerCardProps {
@@ -63,6 +81,7 @@ function CustomerCard({
 }: CustomerCardProps) {
   const params = useParams();
   const navigate = useNavigate();
+  const { notify } = useNotification();
 
   const id = isInModal ? customerId?.toString() : params.id;
   const isNew = id === undefined;
@@ -70,7 +89,7 @@ function CustomerCard({
 
   const [loading, setLoading] = useState<boolean>(!isNew);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<TabId>('general');
 
   const handleSubmit = async (values: CustomerForm) => {
     try {
@@ -83,10 +102,11 @@ function CustomerCard({
       if (isInModal) {
         onSaved?.();
       } else {
-        navigate('/customers', { state: { message: 'Record saved' } });
+        notify('Record saved');
+        navigate('/customers');
       }
     } catch {
-      setSaveError('Save failed. Please try again.');
+      notify('Save failed. Please try again.', 'error');
     }
   };
 
@@ -96,7 +116,7 @@ function CustomerCard({
     onSubmit: handleSubmit,
   });
 
-  const { setValues } = formik;
+  const { setValues, errors, touched } = formik;
 
   useEffect(() => {
     if (id === undefined) return;
@@ -134,6 +154,22 @@ function CustomerCard({
       </div>
     );
   }
+  const tabs = [
+    {
+      id: 'general' as const,
+      label: 'General Info',
+      hasError: Boolean(
+        (touched.name && errors.name) || (touched.taxNo && errors.taxNo),
+      ),
+    },
+    {
+      id: 'details' as const,
+      label: 'Customer Details',
+      hasError: Boolean(
+        (touched.email && errors.email) || (touched.phone && errors.phone),
+      ),
+    },
+  ];
 
   return (
     <div className={rootClass}>
@@ -143,17 +179,12 @@ function CustomerCard({
         </h1>
       )}
 
-      {saveError && (
-        <Notification
-          message={saveError}
-          type="error"
-          onClose={() => setSaveError(null)}
-        />
-      )}
-
       <FormikProvider value={formik}>
         <Form className={styles.form}>
-          <GeneralInfo />
+          <Tabs tabs={tabs} activeId={activeTab} onChange={setActiveTab} />
+
+          {activeTab === 'general' ? <GeneralInfo /> : <CustomerDetails />}
+
           <div className={styles.actions}>
             {cancelControl('Cancel')}
             <button

@@ -8,7 +8,10 @@
       "status": "ACTIVE",
       "groupId": 1,
       "groupName": "Retail",
-      "city": "Istanbul"
+      "city": "Istanbul",
+      "email": "info@blueharbor.example.com",
+      "phone": "+90 212 555 01 01",
+      "address": "Kadikoy, Istanbul"
     },
     {
       "id": 2,
@@ -18,7 +21,10 @@
       "status": "ACTIVE",
       "groupId": 2,
       "groupName": "Wholesale",
-      "city": "Istanbul"
+      "city": "Istanbul",
+      "email": "contact@fema.example.com",
+      "phone": "+90 212 555 02 02",
+      "address": "Sisli, Istanbul"
     },
     {
       "id": 3,
@@ -28,21 +34,15 @@
       "status": "INACTIVE",
       "groupId": 3,
       "groupName": "Public Sector",
-      "city": "Istanbul"
+      "city": "Istanbul",
+      "email": "info@blueharbor.example.com",
+      "phone": "+90 212 555 03 03",
+      "address": "Beyoglu, Istanbul"
     }
   ],
   "groups": [
-    {
-      "id": 1,
-      "name": "Retail"
-    },
-    {
-      "id": 2,
-      "name": "Wholesale"
-    },
-    {
-      "id": 3,
-      "name": "Public Sector"
-    }
+    { "id": 1, "name": "Retail" },
+    { "id": 2, "name": "Wholesale" },
+    { "id": 3, "name": "Public Sector" }
   ]
 }

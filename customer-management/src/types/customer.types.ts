@@ -11,6 +11,9 @@ export interface Customer {
     groupId: number;
     groupName: string;
     city: string;
+    email: string;
+    phone: string;
+    address: string;
 }
 
 export interface Group {
