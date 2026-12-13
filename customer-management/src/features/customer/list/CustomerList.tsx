@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { deleteCustomer, getCustomers } from '../../../api/customer.api';
-import Notification from '../../../components/Notification';
+import { useNotification } from '../../../components/useNotification';
 import {
   CUSTOMER_TYPE_OPTIONS,
   CustomerTypeLabels,
@@ -18,14 +18,8 @@ import styles from './CustomerList.module.css';
 type TypeFilter = CustomerType | 'ALL';
 type StatusFilter = Status | 'ALL';
 
-interface NotificationState {
-  message: string;
-  type: 'success' | 'error';
-}
-
 function CustomerList() {
-  const location = useLocation();
-  const navigate = useNavigate();
+  const { notify } = useNotification();
 
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -36,16 +30,6 @@ function CustomerList() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
 
   const [modalOpen, setModalOpen] = useState<boolean>(false);
-
-
-  const [notification, setNotification] = useState<NotificationState | null>(
-    () => {
-      const state = location.state as { message?: string } | null;
-      return state?.message
-        ? { message: state.message, type: 'success' }
-        : null;
-    },
-  );
 
   useEffect(() => {
     const load = async () => {
@@ -61,19 +45,6 @@ function CustomerList() {
     load();
   }, []);
 
-  useEffect(() => {
-    if (location.state) {
-      navigate(location.pathname, { replace: true, state: null });
-    }
-  }, [location, navigate]);
-
-
-  useEffect(() => {
-    if (!notification) return undefined;
-    const timer = setTimeout(() => setNotification(null), 3000);
-    return () => clearTimeout(timer);
-  }, [notification]);
-
   if (loading) return <p className={styles.page}>Loading…</p>;
   if (error) {
     return <p className={`${styles.page} ${styles.error}`}>Error: {error}</p>;
@@ -88,13 +59,6 @@ function CustomerList() {
     return matchesSearch && matchesType && matchesStatus;
   });
 
-  const showNotification = (
-    message: string,
-    type: 'success' | 'error' = 'success',
-  ) => {
-    setNotification({ message, type });
-  };
-
   const handleDelete = async (id: number) => {
     const ok = window.confirm('Are you sure you want to delete this record?');
     if (!ok) return;
@@ -102,19 +66,18 @@ function CustomerList() {
     try {
       await deleteCustomer(id);
       setCustomers((prev) => prev.filter((c) => c.id !== id));
-      showNotification('Record deleted');
+      notify('Record deleted');
     } catch {
-      showNotification('Delete failed. Please try again.', 'error');
+      notify('Delete failed. Please try again.', 'error');
     }
   };
-
   const handleSaved = async () => {
     setModalOpen(false);
     try {
       setCustomers(await getCustomers());
-      showNotification('Record saved');
+      notify('Record saved');
     } catch {
-      showNotification('Could not refresh the list.', 'error');
+      notify('Could not refresh the list.', 'error');
     }
   };
 
@@ -135,14 +98,6 @@ function CustomerList() {
           </Link>
         </div>
       </header>
-
-      {notification && (
-        <Notification
-          message={notification.message}
-          type={notification.type}
-          onClose={() => setNotification(null)}
-        />
-      )}
 
       <div className={styles.toolbar}>
         <input

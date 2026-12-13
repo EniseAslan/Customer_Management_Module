@@ -101,6 +101,11 @@
 .groupRow .input {
   flex: 1;
 }
+
+.textarea {
+  min-height: 96px;
+  resize: vertical;
+}
 @media (max-width: 480px) {
   .pageRoot {
     padding: 16px;
