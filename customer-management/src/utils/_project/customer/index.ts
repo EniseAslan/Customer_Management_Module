@@ -19,3 +19,15 @@ export const formatTaxNo = (value: string): string => {
 export const PHONE_ERROR = 'Enter a valid phone number';
 export const isValidPhone = (value: string): boolean =>
   value === '' || /^\+?[\d\s()-]{7,20}$/.test(value);
+
+export function countBy<T>(
+  items: T[],
+  getKey: (item: T) => string,
+): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const item of items) {
+    const key = getKey(item);
+    counts[key] = (counts[key] ?? 0) + 1;
+  }
+  return counts;
+}

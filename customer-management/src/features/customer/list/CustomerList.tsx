@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { deleteCustomer, getCustomers } from '../../../api/customer.api';
+import Tabs from '../../../components/Tabs';
 import { useNotification } from '../../../components/useNotification';
 import {
   CUSTOMER_TYPE_OPTIONS,
@@ -13,10 +14,17 @@ import {
 } from '../../../types/customer.types';
 import { formatTaxNo } from '../../../utils/_project/customer';
 import CustomerModal from '../modal/CustomerModal';
+import CustomerReport from './CustomerReport';
 import styles from './CustomerList.module.css';
 
 type TypeFilter = CustomerType | 'ALL';
 type StatusFilter = Status | 'ALL';
+type ListTab = 'customers' | 'report';
+
+const listTabs: { id: ListTab; label: string }[] = [
+  { id: 'customers', label: 'Customers' },
+  { id: 'report', label: 'Report' },
+];
 
 function CustomerList() {
   const { notify } = useNotification();
@@ -29,6 +37,7 @@ function CustomerList() {
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('ALL');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
 
+  const [activeTab, setActiveTab] = useState<ListTab>('customers');
   const [modalOpen, setModalOpen] = useState<boolean>(false);
 
   useEffect(() => {
@@ -71,6 +80,7 @@ function CustomerList() {
       notify('Delete failed. Please try again.', 'error');
     }
   };
+
   const handleSaved = async () => {
     setModalOpen(false);
     try {
@@ -99,109 +109,122 @@ function CustomerList() {
         </div>
       </header>
 
-      <div className={styles.toolbar}>
-        <input
-          type="text"
-          className={styles.search}
-          placeholder="Search by name…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-
-        <select
-          className={styles.select}
-          value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}
-        >
-          <option value="ALL">All types</option>
-          {CUSTOMER_TYPE_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-
-        <select
-          className={styles.select}
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-        >
-          <option value="ALL">All statuses</option>
-          {STATUS_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+      <div className={styles.tabsWrap}>
+        <Tabs tabs={listTabs} activeId={activeTab} onChange={setActiveTab} />
       </div>
 
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Tax No</th>
-              <th>Type</th>
-              <th>Status</th>
-              <th>Group</th>
-              <th>City</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.length === 0 && (
-              <tr>
-                <td colSpan={7}>
-                  {customers.length === 0 ? (
-                    <>
-                      No customers yet.{' '}
-                      <Link to="/customers/new" className={styles.link}>
-                        Create the first one
-                      </Link>
-                    </>
-                  ) : (
-                    'No customers match your search.'
-                  )}
-                </td>
-              </tr>
-            )}
-            {filtered.map((c) => (
-              <tr key={c.id}>
-                <td>{c.name}</td>
-                <td>{formatTaxNo(c.taxNo)}</td>
-                <td>{CustomerTypeLabels[c.type]}</td>
-                <td>
-                  <span
-                    className={`${styles.badge} ${
-                      c.status === Status.Active
-                        ? styles.badgeActive
-                        : styles.badgeInactive
-                    }`}
-                  >
-                    {StatusLabels[c.status]}
-                  </span>
-                </td>
-                <td>{c.groupName}</td>
-                <td>{c.city}</td>
-                <td>
-                  <div className={styles.actions}>
-                    <Link to={`/customers/${c.id}`} className={styles.link}>
-                      Edit
-                    </Link>
-                    <button
-                      type="button"
-                      className={`${styles.link} ${styles.danger}`}
-                      onClick={() => handleDelete(c.id)}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {activeTab === 'report' ? (
+        <CustomerReport customers={customers} />
+      ) : (
+        <>
+          <div className={styles.toolbar}>
+            <input
+              type="text"
+              className={styles.search}
+              placeholder="Search by name…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+
+            <select
+              className={styles.select}
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}
+            >
+              <option value="ALL">All types</option>
+              {CUSTOMER_TYPE_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+
+            <select
+              className={styles.select}
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+            >
+              <option value="ALL">All statuses</option>
+              {STATUS_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Tax No</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Group</th>
+                  <th>City</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.length === 0 && (
+                  <tr>
+                    <td colSpan={7}>
+                      {customers.length === 0 ? (
+                        <>
+                          No customers yet.{' '}
+                          <Link to="/customers/new" className={styles.link}>
+                            Create the first one
+                          </Link>
+                        </>
+                      ) : (
+                        'No customers match your search.'
+                      )}
+                    </td>
+                  </tr>
+                )}
+                {filtered.map((c) => (
+                  <tr key={c.id}>
+                    <td>{c.name}</td>
+                    <td>{formatTaxNo(c.taxNo)}</td>
+                    <td>{CustomerTypeLabels[c.type]}</td>
+                    <td>
+                      <span
+                        className={`${styles.badge} ${
+                          c.status === Status.Active
+                            ? styles.badgeActive
+                            : styles.badgeInactive
+                        }`}
+                      >
+                        {StatusLabels[c.status]}
+                      </span>
+                    </td>
+                    <td>{c.groupName}</td>
+                    <td>{c.city}</td>
+                    <td>
+                      <div className={styles.actions}>
+                        <Link
+                          to={`/customers/${c.id}`}
+                          className={styles.link}
+                        >
+                          Edit
+                        </Link>
+                        <button
+                          type="button"
+                          className={`${styles.link} ${styles.danger}`}
+                          onClick={() => handleDelete(c.id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
 
       {modalOpen && (
         <CustomerModal

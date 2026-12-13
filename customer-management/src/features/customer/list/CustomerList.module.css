@@ -146,6 +146,9 @@ button.link {
   font-weight: 600;
   cursor: pointer;
 }
+.tabsWrap {
+  margin-bottom: 16px;
+}
 
 @media (max-width: 640px) {
   .header {
