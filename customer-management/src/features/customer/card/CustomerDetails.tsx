@@ -52,7 +52,7 @@ function CustomerDetails() {
 
       <div className={styles.field}>
         <label htmlFor="address" className={styles.label}>
-          Address change
+          Address changed
         </label>
         <textarea
           id="address"
